@@ -4,7 +4,7 @@
 
 ## Стек
 - .NET 10, Minimal API, EF Core (MS SQL), Dapper
-- JWT (access + refresh с ротацией), BCrypt
+- JWT (access + refresh с ротацией), Хеширование через SHA256
 - Redis / memory cache
 - FluentValidation, Serilog, Swagger
 - Health-checks, rate limiting
