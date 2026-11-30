@@ -1,6 +1,7 @@
 using OnlineShop.Models;
 using OnlineShop.Implementations.HashPasswordService;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 
 namespace OnlineShop.Data;
 
@@ -8,7 +9,7 @@ namespace OnlineShop.Data;
 // генерация первых значений чтобы бд не была пустая
 public static class DbSeeder
 {
-    public static async Task SeedAsync(AppDbContext db, ILogger logger)
+    public static async Task SeedAsync(AppDbContext db, ILogger logger, IConfiguration config)
     {
         if (!await db.Users.AnyAsync())
         {
@@ -18,7 +19,8 @@ public static class DbSeeder
                 {
                     UserName = "admin_12ad",
                     Email = "admin@shop.com",
-                    HashPassword = await HashPasswordServ.PasswordHashAsync("secret123"),
+                    HashPassword = await HashPasswordServ.PasswordHashAsync(config["Seed:AdminPassword"]!
+                            ?? throw new InvalidOperationException("Seed:AdminPassword не задан в appsettings")),
                     FirstName = "Админ",
                     SurName = "Админов",
                     MiddleName = "Админович",
