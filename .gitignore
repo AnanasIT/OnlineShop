@@ -16,7 +16,7 @@ logs/
 # Секреты
 appsettings.Development.json
 appsettings.Local.json
-.env
+.envgit status
 
 # EF
 *.db
