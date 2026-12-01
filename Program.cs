@@ -149,6 +149,13 @@ builder.Services.AddRateLimiter(options =>
 });
 
 
+// CORS механизм
+builder.Services.AddCors(o => o.AddPolicy("frontend", p => 
+    p.WithOrigins("http://localhost:5105", "http://127.0.0.1:5105")
+    .AllowAnyHeader()
+    .AllowAnyMethod()
+));
+
 
 
 builder.Services.AddHealthChecks()
@@ -156,6 +163,7 @@ builder.Services.AddHealthChecks()
 
 var app = builder.Build();
 
+app.UseCors("frontend");
 app.UseMiddleware<ExceptionMiddleware>();
 
 
