@@ -7,18 +7,21 @@ using Azure.Core;
 using Microsoft.EntityFrameworkCore;
 
 namespace OnlineShop.Implementations;
-
+using OnlineShop.Implementations.Cache;
+using OnlineShop.Implementations.ICache;
+using OnlineShop.Infrastructure.Cache;
 
 public class OrderService : IOrderService
 {
     AppDbContext _db;
     ILogger<OrderService> _logger;
+    ICacheService _service;
 
-    public OrderService(AppDbContext db, ILogger<OrderService> logger) {
+    public OrderService(AppDbContext db, ILogger<OrderService> logger, ICacheService service) {
         _db = db;
         _logger = logger;
+        _service = service;
     }
-
 
 
     public async Task<OrderDto> CreateAsync(int userId, CreateOrderRequest request, CancellationToken ct = default)
@@ -87,6 +90,13 @@ public class OrderService : IOrderService
             _db.Orders.Add(order);
 
             await _db.SaveChangesAsync(ct);
+
+            await _service.RemoveAsync(CacheKeys.ProductsAll, ct);
+            foreach (var item in order.Items) {
+                await _service.RemoveAsync(CacheKeys.Product(item.ProductId), ct);
+            }
+
+
             await tx.CommitAsync(ct);
 
             _logger.LogInformation(
@@ -195,6 +205,11 @@ public class OrderService : IOrderService
             order.Status = OrderStatuses.Cancelled;
             await _db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
+
+            await _service.RemoveAsync(CacheKeys.ProductsAll, ct);
+            foreach (var item in order.Items) {
+                await _service.RemoveAsync(CacheKeys.Product(item.ProductId), ct);
+            }
 
             _logger.LogInformation($"Заказ {id} отменён, сток возвращён");
             return true;
